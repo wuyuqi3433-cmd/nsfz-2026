@@ -1,0 +1,12 @@
+# macOS
+.DS_Store
+**/.DS_Store
+
+# 编辑器 / 工具目录
+.workbuddy/
+.vscode/
+.idea/
+
+# 本地打包产物
+*.zip
+*.tar.gz

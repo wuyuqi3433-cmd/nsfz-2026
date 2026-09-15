@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>南师附中2026届毕业生去向</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<script>
+(function(){
+  var saved = localStorage.getItem('nfsz_theme');
+  document.documentElement.setAttribute('data-theme', saved === 'dark' ? 'dark' : 'light');
+})();
+</script>
+<link rel="stylesheet" href="css/style.css?v=30">
+</head>
+<body>
+
+<header class="header"><div class="header-inner">
+  <img src="logo.png" alt="校徽" class="header-logo">
+  <div class="header-text"><h1 class="header-title">南师附中2026届毕业生去向</h1><p class="header-motto">嚼得菜根，做得大事</p></div>
+  <a href="admin.html" class="header-admin-link">&#x1F511;</a>
+  <button class="theme-toggle" id="themeToggle" aria-label="切换主题">&#x1F319;</button>
+</div></header>
+
+<section class="stats-bar">
+  <div class="stat-card stat-card-total"><span class="stat-number" id="statTotal">0</span><span class="stat-label">总人数</span></div>
+  <div class="stat-card stat-card-domestic"><span class="stat-number" id="statDomestic">0</span><span class="stat-label">&#x1F1E8;&#x1F1F3; 国内</span></div>
+  <div class="stat-card stat-card-intl"><span class="stat-number" id="statIntl">0</span><span class="stat-label">&#x1F30D; 国外</span></div>
+</section>
+
+<section class="filter-bar">
+  <div class="container filter-inner">
+    <div class="filter-group">
+      <span class="filter-label">去向</span>
+      <div class="btn-group">
+        <button class="btn-pill active" data-cat="all">全部</button>
+        <button class="btn-pill" data-cat="domestic">国内</button>
+        <button class="btn-pill" data-cat="international">国外</button>
+      </div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">地区</span>
+      <select id="regionFilter" class="filter-select"><option value="">全部地区</option></select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">班级</span>
+      <select id="classFilter" class="filter-select"><option value="">全部班级</option></select>
+    </div>
+  </div>
+</section>
+
+<div class="loading" id="loading"><div class="spinner"></div>加载中...</div>
+
+<!-- 世界地图 -->
+<section class="container map-section" id="mapSection">
+  <h2 class="section-title">&#x1F30D; 毕业生分布地图</h2>
+  <div class="map-wrapper">
+    <div id="mapContainer"></div>
+  </div>
+</section>
+
+<!-- 毕业祝福墙（匿名弹幕） -->
+<section class="container blessing-section" id="blessingSection">
+  <h2 class="section-title">💬 毕业祝福墙</h2>
+  <div class="danmaku-container" id="danmakuContainer"></div>
+  <div class="blessing-input-row">
+    <input type="text" class="blessing-input" id="blessingInput" maxlength="100" placeholder="匿名写下你对同学的祝福（最多 100 字）">
+    <button class="btn-submit blessing-send" id="blessingSend">发送</button>
+  </div>
+  <p class="blessing-hint">所有祝福均为匿名公开，发送即表示你同意公开该内容。</p>
+</section>
+
+<section class="container" id="content" style="display:none">
+  <div class="list-header">
+    <h2 class="section-title">&#x1F393; 毕业生名单</h2>
+    <div class="search-group">
+      <div class="class-search">
+        <input type="text" class="class-search-input" id="uniSearchInput" placeholder="搜索院校...">
+      </div>
+      <div class="class-search">
+        <input type="text" class="class-search-input" id="nameSearchInput" placeholder="搜索姓名...">
+      </div>
+    </div>
+  </div>
+  <p class="result-count" id="resultCount"></p>
+  <div class="card-grid" id="cardGrid"></div>
+  <div class="empty-state" id="emptyState"><p>暂无数据</p><p class="empty-sub">点击右下角 + 提交第一条记录</p></div>
+</section>
+
+<button class="fab" id="fabBtn">+</button>
+
+<div class="modal-overlay" id="submitModal">
+<div class="modal">
+<div class="modal-header"><h2>提交你的去向</h2><button class="modal-close" id="modalClose">&times;</button></div>
+<form class="modal-body" id="submitForm">
+  <div class="form-group">
+    <label class="form-label">姓名 <span class="required">*</span></label>
+    <input type="text" class="form-input" id="inputName" placeholder="请输入真实姓名" maxlength="20" required>
+  </div>
+  <div class="form-group">
+    <label class="form-label">班级 <span class="required">*</span></label>
+    <input type="number" class="form-input" id="inputClass" placeholder="如 17" min="1" max="23" required>
+  </div>
+  <div class="form-group">
+    <label class="form-label">去向 <span class="required">*</span></label>
+    <div class="radio-group">
+      <label class="radio-option"><input type="radio" name="category" value="domestic" checked> &#x1F1E8;&#x1F1F3; 国内</label>
+      <label class="radio-option"><input type="radio" name="category" value="international"> &#x1F30D; 国外</label>
+    </div>
+  </div>
+  <div id="domesticFields">
+    <div class="form-group">
+      <label class="form-label">省份 <span class="required">*</span></label>
+      <select class="form-input" id="inputProvince"><option value="">请选择省份</option></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">录取院校 <span class="required">*</span></label>
+      <input type="text" class="form-input" id="inputUniSearch" placeholder="输入关键词搜索院校..." autocomplete="off">
+      <div class="uni-dropdown" id="uniDropdown"></div>
+      <input type="hidden" id="inputUniversity">
+    </div>
+  </div>
+  <div id="intlFields" style="display:none">
+    <div class="form-group">
+      <label class="form-label">国家/地区 <span class="required">*</span></label>
+      <input type="text" class="form-input" id="inputCountry" placeholder="如 美国、英国" maxlength="50">
+    </div>
+    <div class="form-group">
+      <label class="form-label">录取院校 <span class="required">*</span></label>
+      <input type="text" class="form-input" id="inputIntlUni" placeholder="请输入院校全称" maxlength="100">
+    </div>
+  </div>
+  <div class="form-group">
+    <details>
+      <summary class="form-label" style="cursor:pointer">联系方式 <span class="optional">选填</span></summary>
+      <div style="margin-top:8px">
+        <input type="text" class="form-input" id="inputWechat" placeholder="微信号" style="margin-bottom:8px">
+        <input type="text" class="form-input" id="inputQQ" placeholder="QQ号" style="margin-bottom:8px">
+        <input type="tel" class="form-input" id="inputPhone" placeholder="手机号">
+      </div>
+    </details>
+  </div>
+  <div class="privacy-check">
+    <input type="checkbox" id="inputConsent" required>
+    <label for="inputConsent">我允许将我的信息公开给南师附中的同学</label>
+  </div>
+  <div class="form-msg" id="formMsg"></div>
+  <button type="submit" class="btn-submit" id="formSubmitBtn">提交</button>
+</form>
+</div>
+</div>
+
+<div class="toast" id="successToast">&#x2705; 提交成功！</div>
+
+<!-- 身份验证关卡 -->
+<div class="gate-overlay" id="gateModal">
+  <div class="gate-card">
+    <div class="gate-icon">&#x1F510;</div>
+    <h2 class="gate-title">身份验证</h2>
+    <p class="gate-desc">请回答本年级主任姓名，验证通过后即可进入</p>
+    <div class="gate-form">
+      <label class="gate-label">26届的年级主任是谁？</label>
+      <input type="text" class="gate-input" id="gateInput" placeholder="请输入姓名" maxlength="20" autocomplete="off">
+      <button class="btn-submit gate-btn" id="gateSubmit">进入</button>
+    </div>
+    <p class="gate-error" id="gateError"></p>
+  </div>
+</div>
+
+<!-- 使用须知 -->
+<div class="notice-overlay" id="noticeModal">
+  <div class="notice-card">
+    <div class="notice-content" id="noticeContent"></div>
+    <button class="btn-submit notice-btn" id="noticeEnterBtn">我已阅读并进入</button>
+  </div>
+</div>
+
+<!-- 毕业生详情页 -->
+<div class="detail-overlay" id="detailModal"></div>
+
+<!-- 意见反馈 -->
+<section class="container feedback-section" id="feedbackSection">
+  <h2 class="section-title">📝 意见反馈</h2>
+  <p class="feedback-sub">如果你发现信息有误或有其他建议，欢迎匿名反馈。</p>
+  <div class="feedback-form">
+    <textarea class="feedback-textarea" id="feedbackContent" rows="4" maxlength="500" placeholder="请输入你的反馈内容（500字以内）"></textarea>
+    <input type="text" class="feedback-contact" id="feedbackContact" maxlength="50" placeholder="联系方式（选填：微信号 / QQ / 手机号）">
+    <button class="btn-submit feedback-send" id="feedbackSend">提交反馈</button>
+  </div>
+  <p class="feedback-msg" id="feedbackMsg"></p>
+</section>
+
+<footer class="footer">
+  <p>南师附中2026届毕业生去向</p>
+  <p class="footer-sub">嚼得菜根，做得大事</p>
+</footer>
+
+<!-- 高德地图 JS API 2.0：安全密钥必须在 SDK 之前加载 -->
+<script type="text/javascript">
+  window._AMapSecurityConfig = { securityJsCode: 'c488d37cb6f3c8859ba796fabe279614' };
+</script>
+<script src="https://webapi.amap.com/maps?v=2.0&key=154bb905414254b9902292e00b2581dd&plugin=AMap.Geocoder"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="js/config.js?v=30"></script>
+<script src="js/provinces.js?v=30"></script>
+<script src="js/universities.js?v=30"></script>
+<script src="js/database.js?v=30"></script>
+<script src="js/notice.js?v=30"></script>
+<script src="js/blessings.js?v=30"></script>
+<script src="js/app.js?v=30"></script>
+</body>
+</html>
